@@ -39,9 +39,6 @@ With no more results for `surfaceAreaRequired` I go back to the business logic a
     - Check the garden by id: "getGardenById" (GET /gardens/:id).
     - Check all gardens: "getAllGardens" (GET /gardens).
 
-## Step 6:
-Now, the final step is to ask: what happens after the plant´s registration?
-
 ## Observations
 Inspecting the remaining /plugins folder in the tree of the project I find suspicious files names:
   - `plugins/random-errors.ts`: It simulates API failures and test retries with "enabled=true", “errorRate = 10” and “statusCode = 500”. So 1/10 requests will fail with a 500 error code. This is useful to test the frontend error handling.
