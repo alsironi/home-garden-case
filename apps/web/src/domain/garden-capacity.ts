@@ -15,11 +15,20 @@ export function usedSurface(plants: SurfacePlant[]): number {
   return plants.reduce((sum, plant) => sum + plant.surfaceareaRequired, 0);
 } 
 
+export function freeSurface(
+  garden: SurfaceGarden,
+   plants: SurfacePlant[]
+  ): number {
+    // Subtract the used surface area from the garden's total capacity.
+    return garden.totalSurfaceArea - usedSurface(plants);
+}
+
 //Checks whether a new plan fits without exceeding the garden capacidy.
 export function fits (
-  garden: SurfaceGarden;
-  plants: SurfacePlant[];
-  surfaceAreaRequired: number;
+  garden: SurfaceGarden,
+  plants: SurfacePlant[],
+  surfaceAreaRequired: number,
 ): boolean {
+  // Compare the existing surface plus the nwew plant´s surface with capacity.
   return usedSurface(plants) + surfaceAreaRequired <= garden.totalSurfaceArea;
 }
