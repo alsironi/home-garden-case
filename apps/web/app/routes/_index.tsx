@@ -1,6 +1,7 @@
 import { getGarden, listGardens, listPlants } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
 import { useCallback, useEffect, useState } from "react";
+import { freeSurface, usedSurface } from "../../src/domain/garden-capacity";
 
 const plantTypes = [`vegetable`, `fruit`, `flower`];
 
@@ -43,7 +44,7 @@ export default function Index(){
   const gardens = gardensRequest.data ?? [];
 
   // Reads the garden and plant details from the detail request data.
-  const garden = detailRequest.data?.[0] ?? [];
+  const garden = detailRequest.data?.[0];
   const plants = detailRequest.data?.[1] ?? [];
 
   // Renders the gardens page and its request states.
@@ -77,7 +78,44 @@ export default function Index(){
           </li>
         ))}
       </ul>
+      {/* Renders the details of the selected garden and its plants only after the user has selected a garden */}
+      {selectedId !== null && (
+        <section>
+          <h2>{garden?.gardenName ?? 'Garden Details'}</h2>
+          {/* Shows loading state for the garden details */}
+          {detailRequest.status === 'loading' && <p>Loading...</p>}
+          {/* Allows the user to retry fetching garden details if the request failed */}
+          {detailRequest.failure?.kind === 'retryable' && (
+            <p>
+              {detailRequest.failure.message}
+              <button type="button" onClick={() => void detailRequest.execute()}>
+                Retry
+              </button>
+            </p>
+          )}
+          {/* Shows non-retryable failure message for the garden details */}
+          {detailRequest.failure?.kind === 'rejected' && (
+            <p>{detailRequest.failure.message}</p>
+          )}
+          {/* Calculates used and free surface area for the garden only if garden data is available */}
+          {garden && (
+            <p>
+              {usedSurface(plants)} m² used, {freeSurface(garden, plants)} m² free, {''}
+              {garden.totalSurfaceArea} m² total
+            </p>
+          )}
+          {/* Groups the plants by their type and displays each type */}
+          {plantTypes.map((type) => (
+            <p key={type}>{type}</p>
+          ))}
+          <ul>
+            {plants
+            .map((plant) => (
+              <li key={plant.plantId}>{plant.plantType}</li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   )
-
 }
