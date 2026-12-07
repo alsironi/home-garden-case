@@ -1,14 +1,32 @@
+import { useCallback, useEffect, useState } from "react";
 import { getGarden, listGardens, listPlants } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
-import { useCallback, useEffect, useState } from "react";
-import { freeSurface, usedSurface } from "../../src/domain/garden-capacity";
+import { fits, freeSurface, shortfall, usedSurface } from "../../src/domain/garden-capacity";
+import { PlantType } from "../../src/domain/garden";
 
 const plantTypes = [`vegetable`, `fruit`, `flower`];
+
+// 
+const emptyDraft = {
+  plantName: '',
+  species: '',
+  plantType: '' as PlantType,
+  plantingDate: '',
+  surfaceAreaRequired: '',
+  idealHumidity: '',
+};
 
 // First load the garden list, then load the plants for the selected garden, calculate used and remaining surface area.
 export default function Index(){
   // Stores the selected garden.
   const [selectedId, setSelectedId] = useState<number | null>(null);
+
+  // Stores the draft for the plant being added or edited.
+  const [draft, setDraft] = useState(emptyDraft);
+
+  // Stores a validation message when the requested plant does not fit.
+  const [blockMessage, setBlockMessage] = useState<string | null>(null);
+
   // Creates the request state for the garden list.
   const gardensRequest = useGardenRequest(listGardens);
 
@@ -46,6 +64,11 @@ export default function Index(){
   // Reads the garden and plant details from the detail request data.
   const garden = detailRequest.data?.[0];
   const plants = detailRequest.data?.[1] ?? [];
+
+  //
+  function onSubmit() {
+    // Here you would add the logic to handle the submission of the plant draft.
+  }
 
   // Renders the gardens page and its request states.
   return (
