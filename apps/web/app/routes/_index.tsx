@@ -17,10 +17,13 @@ export default function Index(){
   // Uses an empty list untill the garden request returns data.
   const gardens = gardensRequest.data ?? [];
 
+  // Renders the gardens page and its request states.
   return (
     <main>
       <h1>Gardens</h1>
+      {/* Tells the user the current request status for the garden list */}
       {gardensRequest.status === 'loading' && <p>Loading...</p>}
+      {/* Shows a retryable failure message with a retry button */}
       {gardensRequest.failure?.kind === 'retryable' && (
         <p>
          {gardensRequest.failure.message}
@@ -29,9 +32,11 @@ export default function Index(){
           </button> 
         </p>
       )}
+      {/* Shows a non-retryable failure message */}
       {gardensRequest.failure?.kind === 'rejected' && (
         <p>{gardensRequest.failure.message}</p>
       )}
+      {/* Shows the list of available gardens and a button to select each garden */}
       <ul>
         {gardens.map((garden) => (
           <li key={garden.gardenId}>
