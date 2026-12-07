@@ -45,3 +45,12 @@ Inspecting the remaining /plugins folder in the tree of the project I find suspi
   - `plugins/slow-api.ts`: It simulates a slow API with “enabled = true”, “minDelay = 200” and “maxDelay = 2000”. So the API will take between 200ms and 2s to respond. This is useful to test the frontend loading state.
 
 The rest of the files inside /plugins are just utilities and documentation. 
+
+# Frontend
+
+## React
+We use React to manage the user interface and handle the state of the application. The key aspects include:
+- `garden.api.ts`: Contains the API functions to interact with the backend for garden-related operations.
+  - Hooks: Custom hooks like `useGardenRequest` to manage asynchronous requests and state.
+  - State Management: Using React's `useState` and `useEffect` to manage local component state.
+- `garden.ts`: Contains the types related to the garden domain, such as `Garden` and `Plant`.
