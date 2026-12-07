@@ -32,3 +32,17 @@ export function fits (
   // Compare the existing surface plus the nwew plant´s surface with capacity.
   return usedSurface(plants) + surfaceAreaRequired <= garden.totalSurfaceArea;
 }
+
+//Message when the new plant does not fit in the garden
+//Calculates how many square meters the request exceeds the garden by.
+export function shortfall(
+  garden: SurfaceGarden,
+  plants: SurfacePlant[],
+  surfaceAreaRequired: number,
+): number { 
+  // Calculate the amount over capacity after adding the new plant's required surface area.
+  const over = usedSurface(plants) + surfaceAreaRequired - garden.totalSurfaceArea;
+
+  // Return zero when the request fits within the garden's capacity, otherwise return the amount over capacity.
+  return over > 0 ? over : 0;
+}
