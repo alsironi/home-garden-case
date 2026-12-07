@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { getGarden, listGardens, listPlants } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
 import { fits, freeSurface, shortfall, usedSurface } from "../../src/domain/garden-capacity";
@@ -66,8 +66,22 @@ export default function Index(){
   const plants = detailRequest.data?.[1] ?? [];
 
   //
-  function onSubmit() {
+  function onSubmit(event: FormEvent) {
     // Here you would add the logic to handle the submission of the plant draft.
+    event.preventDefault();
+    // Here you would add the logic to check if the plant fits in the garden and set the block message if it doesn't.
+    if(!garden) {
+      setBlockMessage('No garden selected.');
+      return;
+    }
+    //
+    const requested = Number(draft.surfaceAreaRequired);
+    //
+    if(!fits(garden, plants, requested)) {
+      setBlockMessage('The requested plant does not fit in the garden.');
+      return;
+    }
+    setBlockMessage(null); // Clear any previous validation message
   }
 
   // Renders the gardens page and its request states.
@@ -137,6 +151,45 @@ export default function Index(){
               <li key={plant.plantId}>{plant.plantType}</li>
             ))}
           </ul>
+          <form action="" onSubmit={onSubmit}> {/* */}
+            <input // Captures the plant name.
+            value={draft.plantName} //
+            onChange={(event) => setDraft({ ...draft, plantName: event.target.value})}// Update only the plant name
+            placeholder="Name"
+            type="text" /> 
+            <input // Captures the plant species.        
+            value={draft.species} //
+            onChange={(event) => setDraft({ ...draft, species: event.target.value})}// Update only the plant species
+            placeholder="Species"
+            type="text" />  
+            <select // Captures the plant type.        
+            value={draft.plantType} //
+            onChange={(event) => setDraft({ ...draft, plantType: event.target.value as PlantType})}// Update only the typed category.
+            >
+              <option value="">Select type</option>
+              <option value="Vegetable">Vegetable</option>
+              <option value="Fruit">Fruit</option>
+              <option value="Flower">Flower</option>
+            </select> 
+            <input // Captures the plant requiredsurface area.
+            value={draft.surfaceAreaRequired} //
+            onChange={(event) => setDraft({ ...draft, surfaceAreaRequired: event.target.value})}// Update only the surface area
+            placeholder="Surface Area"
+            type="text" />
+            <input // planting date
+            value={draft.plantingDate} //
+            onChange={(event) => setDraft({ ...draft, plantingDate: event.target.value})}// Update only the planting date
+            placeholder="Planting Date"
+            type="date" />
+            <input // humidity requirement
+            value={draft.idealHumidity} //
+            onChange={(event) => setDraft({ ...draft, idealHumidity: event.target.value})}// Update only the humidity requirement
+            placeholder="Humidity"
+            type="text" />
+            <button type="submit">Add Plant</button> 
+            {/* Error message for adding a plant that does not fit the garden's requirements */}
+            {blockMessage && <p style={{ color: 'red' }}>{blockMessage}</p>}
+          </form>
         </section>
       )}
     </main>
