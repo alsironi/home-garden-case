@@ -1,6 +1,8 @@
-import { listGardens } from "../../src/api/garden-api";
+import { getGarden, listGardens, listPlants } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
-import { useEffect,useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+const plantTypes = [`vegetable`, `fruit`, `flower`];
 
 // First load the garden list, then load the plants for the selected garden, calculate used and remaining surface area.
 export default function Index(){
@@ -14,8 +16,35 @@ export default function Index(){
     void gardensRequest.execute();
   }, [gardensRequest.execute]);
 
-  // Uses an empty list untill the garden request returns data.
+  // Loads the selected garden and its plants when a garden is selected.
+  const loadDetail = useCallback(() => {
+    if(selectedId === null) {
+      return Promise.resolve(null);
+    }
+    return Promise.all([
+      // Here you would add the promises to load the selected garden and its plants.
+      getGarden(selectedId), listPlants(selectedId)
+    ]);
+  },
+  [selectedId]);
+
+  // Creates the request for the selected garden and its plants.
+  const detailRequest = useGardenRequest(loadDetail);
+
+  // Reloads the detail request whenever the selected garden changes.
+  useEffect(() => {
+    if(selectedId === null) {
+      return;
+    }
+    void detailRequest.execute();
+  }, [detailRequest.execute, selectedId]);
+
+  // Uses an empty list while the garden request has no data.
   const gardens = gardensRequest.data ?? [];
+
+  // Reads the garden and plant details from the detail request data.
+  const garden = detailRequest.data?.[0] ?? [];
+  const plants = detailRequest.data?.[1] ?? [];
 
   // Renders the gardens page and its request states.
   return (
