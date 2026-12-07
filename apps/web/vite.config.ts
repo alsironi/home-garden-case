@@ -9,6 +9,12 @@ declare module '@remix-run/node' {
 }
 
 export default defineConfig({
+  server: {
+    proxy: {
+      '/gardens': 'http://localhost:3000',
+      '/plants': 'http://localhost:3000',
+    },
+  },
   root: __dirname,
   plugins: [
     remix({
