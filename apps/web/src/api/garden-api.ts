@@ -7,7 +7,7 @@ export type ApiFailure =
   | { kind: 'rejected'; message: string };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  // Perform the fetch request
+  // Perform the fetch requestå
   const response = await fetch(path, {
     ...init,
     // Send JSON
@@ -32,6 +32,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   //500 error is retryable the others error not
   const failure: ApiFailure =
     response.status === 500 ? { kind: 'retryable', message } : { kind: 'rejected', message };
+  // Reject with a typed failure
   throw failure;
 }
 
@@ -44,12 +45,12 @@ export function listGardens(): Promise<Garden[]> {
 
 //get garden by id
 export function getGarden(gardenId: number): Promise<Garden> {
-  return request<Garden>('/garden/$(gardenId)');
+  return request<Garden>(`/garden/${gardenId}`);
 }
 
 //list all plants of an specific garden
-export function listPlants(): Promise<Plant[]> {
-  return request<Plant[]>('/plants/garden/$(gardenId)');
+export function listPlants(gardenId: number): Promise<Plant[]> {
+  return request<Plant[]>(`/plants/garden/${gardenId}`);
 }
 
 // Create a new plant
