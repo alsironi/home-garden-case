@@ -34,3 +34,28 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     response.status === 500 ? { kind: 'retryable', message } : { kind: 'rejected', message };
   throw failure;
 }
+
+// The 4 fetches the business logic needs
+
+//List all the gardens
+export function listGardens(): Promise<Garden[]> {
+  return request<Garden[]>('/gardens');
+}
+
+//get garden by id
+export function getGarden(gardenId: number): Promise<Garden> {
+  return request<Garden>('/garden/$(gardenId)');
+}
+
+//list all plants of an specific garden
+export function listPlants(): Promise<Plant[]> {
+  return request<Plant[]>('/plants/garden/$(gardenId)');
+}
+
+// Create a new plant
+export function createPlant(body: NewPlant) {
+  return request<Plant>('/plants', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
