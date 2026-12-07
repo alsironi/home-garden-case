@@ -9,22 +9,23 @@ export type SurfaceGarden = {
   totalSurfaceArea: number;
 };
 
-//Calculates the total surface area currently used by all plants
-export function usedSurface(plants: SurfacePlant[]): number {
+//Calculates the total surface used by all plants except the one being edited (if any) to avoid couting the same plant twice when updating its surface area.
+export function usedSurface(plants: SurfacePlant[], editingPlantId?: number): number {
   // Add every plant's requiredsurface area, starting from 0
-  return plants.reduce((sum, plant) => sum + plant.surfaceareaRequired, 0);
-} 
+  const counted =
+    editingPlantId === undefined
+      ? plants
+      : plants.filter((plant) => plant.plantId !== editingPlantId);
+  return counted.reduce((sum, plant) => sum + plant.surfaceareaRequired, 0);
+}
 
-export function freeSurface(
-  garden: SurfaceGarden,
-   plants: SurfacePlant[]
-  ): number {
-    // Subtract the used surface area from the garden's total capacity.
-    return garden.totalSurfaceArea - usedSurface(plants);
+export function freeSurface(garden: SurfaceGarden, plants: SurfacePlant[]): number {
+  // Subtract the used surface area from the garden's total capacity.
+  return garden.totalSurfaceArea - usedSurface(plants);
 }
 
 //Checks whether a new plan fits without exceeding the garden capacidy.
-export function fits (
+export function fits(
   garden: SurfaceGarden,
   plants: SurfacePlant[],
   surfaceAreaRequired: number,
@@ -39,7 +40,7 @@ export function shortfall(
   garden: SurfaceGarden,
   plants: SurfacePlant[],
   surfaceAreaRequired: number,
-): number { 
+): number {
   // Calculate the amount over capacity after adding the new plant's required surface area.
   const over = usedSurface(plants) + surfaceAreaRequired - garden.totalSurfaceArea;
 
