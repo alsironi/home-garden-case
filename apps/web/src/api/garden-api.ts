@@ -45,7 +45,7 @@ export function listGardens(): Promise<Garden[]> {
 
 //get garden by id
 export function getGarden(gardenId: number): Promise<Garden> {
-  return request<Garden>(`/garden/${gardenId}`);
+  return request<Garden>(`/gardens/${gardenId}`);
 }
 
 //list all plants of an specific garden
