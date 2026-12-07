@@ -1,7 +1,7 @@
-//domain boundary for the garden so the UI has explicit types to work with
-
+//Defines the allowed categories of plants.
 export type PlantType = `vegetable` | `fruit` | `flower`;
 
+// Domain boundary for the garden so the UI has explicit types to work with
 export type Garden = {
   gardenId: number;
   gardenName: string;
