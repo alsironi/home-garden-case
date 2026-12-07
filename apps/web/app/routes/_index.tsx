@@ -33,9 +33,15 @@ export default function Index(){
         <p>{gardensRequest.failure.message}</p>
       )}
       <ul>
-        {/* {gardens.map(garden => (
-          <li key={garden.id} onClick={() => setSelectedId(garden.id)}>{garden.name}</li>
-        ))} */}
+        {gardens.map((garden) => (
+          <li key={garden.gardenId}>
+            <button type="button" onClick={() => setSelectedId(garden.gardenId)}>
+              {garden.gardenName}
+              {garden.locationDescription ? `, ${garden.locationDescription}` : ''}
+              {`(${garden.totalSurfaceArea} m²)`}
+              </button>
+          </li>
+        ))}
       </ul>
     </main>
   )
