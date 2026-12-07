@@ -2,7 +2,9 @@
 import { Garden, Plant, NewPlant } from '../domain/garden';
 
 // Intentional failures 500 errors - messages for the user to understand what happened
-export type ApiFailure = { kind: 'retry'; message: string } | { kind: 'rejected'; message: string };
+export type ApiFailure =
+  | { kind: 'retryable'; message: string }
+  | { kind: 'rejected'; message: string };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   // Perform the fetch request
@@ -20,7 +22,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     return response.json() as Promise<T>;
   }
 
-  //500 error is retryable
-  const failure: ApiFailure = { kind: 'rejected', message: `Request failed` };
+  //Reads the API
+  const body = (await response.json().catch(() => null)) as {
+    details?: string[];
+  } | null;
+  // in case the server dont provide with a clear message
+  const message = body?.details?.[0] ?? 'Request failed';
+
+  //500 error is retryable the others error not
+  const failure: ApiFailure =
+    response.status === 500 ? { kind: 'retryable', message } : { kind: 'rejected', message };
   throw failure;
 }
