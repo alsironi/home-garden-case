@@ -52,5 +52,8 @@ The rest of the files inside /plugins are just utilities and documentation.
 We use React to manage the user interface and handle the state of the application. The key aspects include:
 - `garden.api.ts`: Contains the API functions to interact with the backend for garden-related operations.
   - Hooks: Custom hooks like `useGardenRequest` to manage asynchronous requests and state.
-  - State Management: Using React's `useState` and `useEffect` to manage local component state.
+  - `useCallback` to pass behavior into functions such as telling map, filter or other array methods how to process the elements like the garden list or plant list items.
+  - State Management: 
+    - `useState` 
+    - `useEffect` to manage side effects in the component like loading the garden details.
 - `garden.ts`: Contains the types related to the garden domain, such as `Garden` and `Plant`.
