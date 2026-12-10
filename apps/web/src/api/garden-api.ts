@@ -1,5 +1,6 @@
 //frontend´s garden API: operations to manage gardens and plants
 import { Garden, NewGarden, Plant, NewPlant } from '../domain/garden';
+import { writeCache, invalidate, readCache, clearCache, shareInFlight } from './response-cache';
 
 // Intentional failures 500 errors - messages for the user to understand what happened
 export type ApiFailure =
@@ -41,9 +42,28 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
   throw failure;
 }
 
-// Wrapper around send() to provide a consistent request interface for the API.
+// Wrapper around send() to provide a consistent request interface for the API. Reads go through the cache when possible.
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  return send<T>(path, init);
+  // Only GET is cached. A missing method means GET in fetch.
+  const isRead = (init?.method ?? 'GET') === 'GET';
+  if (!isRead) {
+    const value = await send<T>(path, init);
+    // Any write may change a list or a plant's square meters, so drop both read families.
+    // send() throws on a failed write, so this only runs after a success.
+    invalidate('/gardens');
+    invalidate('/plants');
+    return value;
+  }
+  const hit = readCache<T>(path);
+  if (hit !== undefined) {
+    return hit; // no network, no 200-2000 ms wait
+  }
+  // Only successful responses are stored. A 500 throws and leaves nothing behind.
+  return shareInFlight(path, async () => {
+    const value = await send<T>(path, init);
+    writeCache(path, value);
+    return value;
+  });
 }
 
 // Narrows what a catch block receives to the failures request() throws.
