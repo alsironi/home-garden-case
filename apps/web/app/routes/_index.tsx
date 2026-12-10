@@ -78,13 +78,16 @@ export default function Index(){
     return createPlant(body);
   });
 
-  // Side effect of creating a new plant: reload the detail request when the create request succeeds.
+  // Side effect of creating or editing a plant: it runs when a save finishes OK, refreshes the numbers and go back to "new plant"
   useEffect(() => {
     if(saveRequest.status !== 'ready' || selectedId === null) {
       return;
     }
-    setDraft(emptyDraft); // Clear the draft after successfully creating a plant
+    setDraft(emptyDraft); // Clear the draft after successfully creating or editing a plant
+    // Reset the editing state and clear any block messages after saving.
+    setEditingPlantId(null); // Reset the editing plant ID after saving
     setBlockMessage(null); // Clear any previous validation message
+    // Execute the detail request to refresh the garden and plant details (free square meters)
     void detailRequest.execute();
   }, [saveRequest.status, detailRequest.execute]);
 
@@ -265,15 +268,19 @@ export default function Index(){
             onChange={(event) => setDraft({ ...draft, idealHumidity: event.target.value})}// Update only the humidity requirement
             placeholder="Humidity"
             type="text" />
-            <button type="submit">Add Plant</button>
+            {/*  The label says which action is being performed: adding a new plant or editing an existing one */}
+            <button type="submit">{editingPlantId !== null ? 'Save Plant' : 'Add Plant' }</button>
             {/* Cancel button for editing a plant */}
             {editingPlantId !== null && (<button type="button" onClick={cancelEdit}>Cancel</button>)}
             {/* Error message for adding a plant that does not fit the garden's requirements */}
             {blockMessage && <p style={{ color: 'red' }}>{blockMessage}</p>}
             {/* Loading message for the create request */}
             {saveRequest.status === 'loading' && <p style={{ color: 'blue' }}>Saving...</p>}
-            {saveRequest.failure?.kind === 'rejected' && <p style={{ color: 'red' }}>Failed to save.</p>}
-            {saveRequest.failure?.kind === 'retryable' && <p style={{ color: 'red' }}><button type="button" onClick={() => saveRequest.execute()}>
+            {/* A 400 on PUT indicates a failed save request: "Plant ... not found" (404) */}
+            {saveRequest.failure?.kind === 'rejected' && <p style={{ color: 'red' }}>{saveRequest.failure?.message}</p>}
+            {saveRequest.failure?.kind === 'retryable' && <p style={{ color: 'red' }}>{saveRequest.failure?.message}
+              {/* Do the same as Submit: resends the PUT with the draft data */}
+              <button type="button" onClick={() => saveRequest.execute()}>
               Retry
               </button></p>}
           </form>
