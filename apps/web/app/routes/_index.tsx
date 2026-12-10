@@ -157,6 +157,10 @@ export default function Index(){
   const garden = detailRequest.data?.[0];
   const plants = detailRequest.data?.[1] ?? [];
 
+  // Percentage of the garden's surface area that is used by plants - for the capacity bar.
+  const percent = garden?.totalSurfaceArea === 0 ? 100 : (usedSurface(plants) / (garden?.totalSurfaceArea ?? 1)) * 100;
+  const level = percent >= 100 ? 'full' : percent >= 80 ? 'high' : 'low';
+
   /** Plant Actions */
 
   // Copies the plant's details into the draft for editing.
@@ -379,10 +383,16 @@ export default function Index(){
           )}
           {/* Calculates used and free surface area for the garden only if garden data is available */}
           {garden && (
-            <p>
-              {usedSurface(plants)} m² used, {freeSurface(garden, plants)} m² free, {''}
-              {garden.totalSurfaceArea} m² total
-            </p>
+            <>
+              <div className="meter" role="meter" data-level={level}
+                aria-label="Garden capacity"
+                aria-valuemin={0}
+                aria-valuemax={garden.totalSurfaceArea}
+                aria-valuenow={usedSurface(plants)}>
+                <div className="meter__fill" style={{ width: `${Math.min(percent, 100)}%`}}></div>
+              </div>
+              <p>{freeSurface(garden, plants)} m² free of {garden.totalSurfaceArea} m²</p>
+            </>
           )}
           {/* Section - Plants by Type: Groups and displays plants according to their type */}
           {plantTypes.map((type) => (
