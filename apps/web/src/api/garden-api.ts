@@ -7,12 +7,13 @@ export type ApiFailure =
   | { kind: 'rejected'; message: string };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  // Perform the fetch requestå
+  // Perform the fetch request
   const response = await fetch(path, {
     ...init,
     // Send JSON
     headers: {
-      'Content-Type': 'application/json',
+      // Only declare JSON when there is a body to send. Fastify rejects an empty body with Content-Type set that claims JSON.
+      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
       ...(init?.headers || {}),
     },
   });
