@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { getGarden, listGardens, listPlants, createPlant, updatePlant, deletePlant } from "../../src/api/garden-api";
+import { getGarden, listGardens, listPlants, createPlant, updatePlant, deletePlant, isApiFailure } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
 import { fits, freeSurface, shortfall, usedSurface } from "../../src/domain/garden-capacity";
 import { Plant, PlantType } from "../../src/domain/garden";
@@ -29,6 +29,9 @@ export default function Index(){
 
   // Stores a validation message when the requested plant does not fit.
   const [blockMessage, setBlockMessage] = useState<string | null>(null);
+
+  // Stores an error message when removing a plant fails.
+  const [removeError, setRemoveError] = useState<{plantId: number; message: string} | null>(null);
 
   // Creates the request state for the garden list.
   const gardensRequest = useGardenRequest(listGardens);
@@ -136,7 +139,13 @@ export default function Index(){
     if(!window.confirm('Are you sure you want to delete this plant?. It squares meters will be freed.')) {
       return;
     }
-    await deletePlant(plantId);
+    try {
+      await deletePlant(plantId);
+      setRemoveError(null); // Clear any previous remove error
+    } catch (error) {
+      setRemoveError({ plantId, message: isApiFailure(error) ? error.message : 'Could not remove plant.' });
+      return;
+    }
     // Removing the plant thats being edited would leave the form pointing to nowhere, so we cancel the edit.
     if(editingPlantId === plantId){
       cancelEdit();
