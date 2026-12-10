@@ -277,71 +277,75 @@ export default function Index(){
   
   // Renders the gardens page and its request states.
   return (
-    <main>
-      <h1>Gardens</h1>
-      {/* Tells the user the current request status for the garden list */}
-      {gardensRequest.status === 'loading' && <p>Loading...</p>}
-      {/* Shows a retryable failure message with a retry button */}
-      {gardensRequest.failure?.kind === 'retryable' && (
-        <p>
-         {gardensRequest.failure.message}
-         <button type="button" onClick={() => void gardensRequest.execute()}>
-          Retry
-          </button> 
-        </p>
-      )}
-      {/* Shows a non-retryable failure message */}
-      {gardensRequest.failure?.kind === 'rejected' && (
-        <p>{gardensRequest.failure.message}</p>
-      )}
-      {/* Add Garden form */}
-      <form onSubmit={onGardenSubmit}>
-        <input // Captures the garden name.
-         value={gardenDraft.gardenName}
-        onChange={(event) => setGardenDraft({ ...gardenDraft, gardenName: event.target.value })}
-        placeholder="Garden Name"
-        required />
-        <input // Captures the total surface area of the garden.
-         type="number"
-         min={0}
-         value={gardenDraft.totalSurfaceArea}
-         onChange={(event) => setGardenDraft({ ...gardenDraft, totalSurfaceArea: event.target.value })}
-         placeholder="Total Surface (m²)"
-         required />
-        <input // Optional location description. The API accepts null.
-         value={gardenDraft.locationDescription}
-         onChange={(event) => setGardenDraft({ ...gardenDraft, locationDescription: event.target.value })}
-         placeholder="Location (optional)"
-         />
-        <button type="submit">{editingGardenId !== null ? 'Save Garden' : 'Add Garden'}</button>
-        {/* Request status message for adding a garden */}
-        {saveGardenRequest.status === 'loading' && <p style={{color: 'blue'}}>Saving...</p>}
-        {saveGardenRequest.failure?.kind === 'rejected' && (
-          <p style={{color: 'red'}}>{saveGardenRequest.failure.message}</p>
-        )}
-        {saveGardenRequest.failure?.kind === 'retryable' && (
-          <p style={{color : 'red'}}>{saveGardenRequest.failure.message}
-            <button type="button" onClick={() => void saveGardenRequest.execute()}>
-              Retry
-            </button>
+    <main className="page">
+      <aside className="card">
+        <h1>Gardens</h1>
+        {/* Tells the user the current request status for the garden list */}
+        {gardensRequest.status === 'loading' && <p>Loading...</p>}
+        {/* Shows a retryable failure message with a retry button */}
+        {gardensRequest.failure?.kind === 'retryable' && (
+          <p>
+          {gardensRequest.failure.message}
+          <button type="button" onClick={() => void gardensRequest.execute()}>
+            Retry
+            </button> 
           </p>
         )}
-      </form>
-      {/* Shows the list of available gardens and a button to select each garden */}
-      <ul>
-        {gardens.map((garden) => (
-          <li key={garden.gardenId}>
-            <button type="button" onClick={() => setSelectedId(garden.gardenId)}>
-              {garden.gardenName}
-              {garden.locationDescription ? `, ${garden.locationDescription}` : ''}
-              {`(${garden.totalSurfaceArea} m²)`}
+        {/* Shows a non-retryable failure message */}
+        {gardensRequest.failure?.kind === 'rejected' && (
+          <p>{gardensRequest.failure.message}</p>
+        )}
+        {/* Add Garden form */}
+        <form onSubmit={onGardenSubmit}>
+          <input // Captures the garden name.
+          value={gardenDraft.gardenName}
+          onChange={(event) => setGardenDraft({ ...gardenDraft, gardenName: event.target.value })}
+          placeholder="Garden Name"
+          required />
+          <input // Captures the total surface area of the garden.
+          type="number"
+          min={0}
+          value={gardenDraft.totalSurfaceArea}
+          onChange={(event) => setGardenDraft({ ...gardenDraft, totalSurfaceArea: event.target.value })}
+          placeholder="Total Surface (m²)"
+          required />
+          <input // Optional location description. The API accepts null.
+          value={gardenDraft.locationDescription}
+          onChange={(event) => setGardenDraft({ ...gardenDraft, locationDescription: event.target.value })}
+          placeholder="Location (optional)"
+          />
+          <button type="submit">{editingGardenId !== null ? 'Save Garden' : 'Add Garden'}</button>
+          {/* Request status message for adding a garden */}
+          {saveGardenRequest.status === 'loading' && <p style={{color: 'blue'}}>Saving...</p>}
+          {saveGardenRequest.failure?.kind === 'rejected' && (
+            <p style={{color: 'red'}}>{saveGardenRequest.failure.message}</p>
+          )}
+          {saveGardenRequest.failure?.kind === 'retryable' && (
+            <p style={{color : 'red'}}>{saveGardenRequest.failure.message}
+              <button type="button" onClick={() => void saveGardenRequest.execute()}>
+                Retry
               </button>
-          </li>
-        ))}
-      </ul>
+            </p>
+          )}
+        </form>
+        {/* Shows the list of available gardens and a button to select each garden */}
+        <ul>
+          {gardens.map((garden) => (
+            <li key={garden.gardenId}>
+              <button type="button"
+              aria-current={garden.gardenId === selectedId ? 'true' : undefined}
+              onClick={() => setSelectedId(garden.gardenId)}>
+                {garden.gardenName}
+                {garden.locationDescription ? `, ${garden.locationDescription}` : ''}
+                {`(${garden.totalSurfaceArea} m²)`}
+                </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
       {/* Renders the details of the selected garden and its plants only after the user has selected a garden */}
       {selectedId !== null && (
-        <section>
+        <section className="card">
           <h2>{garden?.gardenName ?? 'Garden Details'}</h2>
           {garden && (
             <>
