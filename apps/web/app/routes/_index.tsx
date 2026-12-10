@@ -237,6 +237,7 @@ export default function Index(){
               {garden.totalSurfaceArea} m² total
             </p>
           )}
+          {/* Section - Plants by Type: Groups and displays plants according to their type */}
           {plantTypes.map((type) => (
             <section key={type}>
               <h3>{type}</h3>
@@ -264,7 +265,14 @@ export default function Index(){
               </ul>
             </section>
           ))}
-          {/* Tell the user whether they are adding a new plant or editing an existing one */}
+          {/* Section - Remove Error: A failed attempt to remove a plant will display an error message to inform the user they can retry */}
+          {removeError && (
+            <p role="alert">
+             {removeError.message}{''}
+             <button type="button" onClick={() => void removePlant(removeError.plantId)}>Retry</button>
+            </p>
+          )}
+          {/* Section - Plant Form: Tell the user whether they are adding a new plant or editing an existing one */}
           <h4>{editingPlantId === null ? 'New Plant' : 'Editing Plant'}</h4>
           <form action="" onSubmit={onSubmit}> {/* */}
             <input // Captures the plant name.
