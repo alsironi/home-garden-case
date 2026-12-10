@@ -233,11 +233,17 @@ export default function Index(){
   // Handles the submission of the garden form.
   function onGardenSubmit(event: FormEvent) {
     event.preventDefault();
+    const total = Number(gardenDraft.totalSurfaceArea);
+    // The API does not check this on PUT: shrinking would leave existing plants without enough space.
+    if(editingGardenId !== null && total < usedSurface(plants)) {
+      setGardenMessage(`Plants already use ${usedSurface(plants)} m². Remove some plants or increase the total surface area.`);
+      return;
+    }
     setGardenMessage(null); // Clear any previous garden message
     void saveGardenRequest.execute();
   }
 
-  //
+  // Initiates the editing of an existing garden.
   function editGarden(garden: Garden) {
     setEditingGardenId(garden.gardenId);
     setGardenDraft({
