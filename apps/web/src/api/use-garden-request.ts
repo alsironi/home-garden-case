@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
-import type { ApiFailure } from './garden-api';
+import { isApiFailure, type ApiFailure } from './garden-api';
 
 // Rerepsent every state supported by the garden request hook.
 export type GardenRequestStatus = 'idle' | 'loading' | 'ready' | 'error';
 
-// Manage the state of the asynchronous garden request.
+// Manage the state of the asynchronous garden request. Hooks into the request lifecycle and provides status, data, and failure information.
 export function useGardenRequest<T>(run: () => Promise<T>) {
   const [status, setStatus] = useState<GardenRequestStatus>('idle'); // Start first before any request to show the current status of the garden
   const [data, setData] = useState<T | null>(null); // Stores for the latest response.
@@ -28,26 +28,7 @@ export function useGardenRequest<T>(run: () => Promise<T>) {
       ); // Saves the failure error.
       setStatus('error'); // Mark the request as failed.
     }
-    // const next = await run(); //execute the request
-    // setData(next); // save the succesful response
-    // setStatus('ready'); // mark the request as successfully completed
   }, [run]);
-
-  // Thrown values to the expeted API failures.
-  function isApiFailure(error: unknown): error is ApiFailure {
-    // Rejects non string kind objects.
-    if (
-      typeof error !== 'object' ||
-      error === null ||
-      !('kind' in error) ||
-      typeof error.kind !== 'string'
-    ) {
-      return false;
-    }
-    // Return only the kinds supported by the API failure.
-    const kind = error.kind;
-    return kind === 'retryable' || kind === 'rejected';
-  }
 
   // Expose request state and the function that starts the request.
   return { status, data, failure, execute };

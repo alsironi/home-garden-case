@@ -40,6 +40,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   throw failure;
 }
 
+// Narrows what a catch block receives to the failures request() throws.
+export function isApiFailure(error: unknown): error is ApiFailure {
+    // Rejects non string kind objects.
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'kind' in error &&
+      // Return only the kinds supported by the API failure.
+      (error.kind === 'retryable' || error.kind === 'rejected')
+    );
+  }
+
 // The 4 fetches the business logic needs
 
 //List all the gardens
