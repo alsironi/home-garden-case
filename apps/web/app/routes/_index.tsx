@@ -2,7 +2,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { getGarden, listGardens, listPlants, createPlant } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
 import { fits, freeSurface, shortfall, usedSurface } from "../../src/domain/garden-capacity";
-import { PlantType } from "../../src/domain/garden";
+import { Plant, PlantType } from "../../src/domain/garden";
 
 const plantTypes = [`vegetable`, `fruit`, `flower`];
 
@@ -96,6 +96,28 @@ export default function Index(){
   const garden = detailRequest.data?.[0];
   const plants = detailRequest.data?.[1] ?? [];
 
+  // Copies the plant's details into the draft for editing.
+  function editPlant(plant: Plant) {
+    setEditingPlantId(plant.plantId);
+    // Populate the draft with the plant's current details for editing.
+    setDraft({
+      plantName: plant.plantName,
+      species: plant.species,
+      plantType: plant.plantType,
+      plantingDate: plant.plantationDate,
+      surfaceAreaRequired: String(plant.surfaceAreaRequired),
+      idealHumidity: String(plant.idealHumidityLevel),
+    });
+    setBlockMessage(null); // Clear any previous validation message
+  }
+
+  // Cancels the editing of a plant and resets the draft.
+  function cancelEdit() {
+    setEditingPlantId(null);
+    setDraft(emptyDraft);
+    setBlockMessage(null);
+  }
+
   //
   function onSubmit(event: FormEvent) {
     // Here you would add the logic to handle the submission of the plant draft.
@@ -185,7 +207,7 @@ export default function Index(){
                       {/*  */}
                       <button
                         type="button"
-                        onClick={() => setEditingPlantId(plant.plantId)}
+                        onClick={() => editPlant(plant)}
                       >
                         Edit
                       </button>
@@ -231,7 +253,9 @@ export default function Index(){
             onChange={(event) => setDraft({ ...draft, idealHumidity: event.target.value})}// Update only the humidity requirement
             placeholder="Humidity"
             type="text" />
-            <button type="submit">Add Plant</button> 
+            <button type="submit">Add Plant</button>
+            {/* Cancel button for editing a plant */}
+            {editingPlantId !== null && (<button type="button" onClick={cancelEdit}>Cancel</button>)}
             {/* Error message for adding a plant that does not fit the garden's requirements */}
             {blockMessage && <p style={{ color: 'red' }}>{blockMessage}</p>}
             {/* Loading message for the create request */}
