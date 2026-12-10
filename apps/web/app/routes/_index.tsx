@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { getGarden, listGardens, listPlants, createPlant } from "../../src/api/garden-api";
+import { getGarden, listGardens, listPlants, createPlant, updatePlant } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
 import { fits, freeSurface, shortfall, usedSurface } from "../../src/domain/garden-capacity";
 import { Plant, PlantType } from "../../src/domain/garden";
@@ -53,13 +53,14 @@ export default function Index(){
   // Creates the request for the selected garden and its plants.
   const detailRequest = useGardenRequest(loadDetail);
 
-  // Creates the request for creating a new plant.
-  const createRequest = useGardenRequest(() => {
+  // One request for both actions: creating a new plant and editing an existing one.
+  const saveRequest = useGardenRequest(() => {
     // Reject if no garden is selected
     if(selectedId === null) {
       return Promise.reject(new Error('No garden selected.'));
     }
-    return createPlant({
+    // Prepare the same request body for creating a new plant or editing an existing one as both calls require the same data structure.
+    const body = {
       plantName: draft.plantName,
       species: draft.species,
       plantType: draft.plantType,
@@ -68,18 +69,24 @@ export default function Index(){
       surfaceAreaRequired: Number(draft.surfaceAreaRequired),
       idealHumidityLevel: Number(draft.idealHumidity),
       gardenId: selectedId!,
-    });
+    };
+    // Editing an existing plant if editingPlantId is not null.
+    if(editingPlantId !== null) {
+      return updatePlant(editingPlantId, body);
+    }
+    // If not editing, create a new plant.
+    return createPlant(body);
   });
 
   // Side effect of creating a new plant: reload the detail request when the create request succeeds.
   useEffect(() => {
-    if(createRequest.status !== 'ready' || selectedId === null) {
+    if(saveRequest.status !== 'ready' || selectedId === null) {
       return;
     }
     setDraft(emptyDraft); // Clear the draft after successfully creating a plant
     setBlockMessage(null); // Clear any previous validation message
     void detailRequest.execute();
-  }, [createRequest.status, detailRequest.execute]);
+  }, [saveRequest.status, detailRequest.execute]);
 
   // Reloads the detail request whenever the selected garden changes.
   useEffect(() => {
@@ -140,7 +147,8 @@ export default function Index(){
       return;
     }
     setBlockMessage(null); // Clear any previous validation message
-    void createRequest.execute(); // The actual request to create the plant
+    // Executes the save request to either create a new plant or update an existing one.
+    void saveRequest.execute();
   }
 
   // Renders the gardens page and its request states.
@@ -263,9 +271,9 @@ export default function Index(){
             {/* Error message for adding a plant that does not fit the garden's requirements */}
             {blockMessage && <p style={{ color: 'red' }}>{blockMessage}</p>}
             {/* Loading message for the create request */}
-            {createRequest.status === 'loading' && <p style={{ color: 'blue' }}>Saving...</p>}
-            {createRequest.failure?.kind === 'rejected' && <p style={{ color: 'red' }}>Failed to save.</p>}
-            {createRequest.failure?.kind === 'retryable' && <p style={{ color: 'red' }}><button type="button" onClick={() => createRequest.execute()}>
+            {saveRequest.status === 'loading' && <p style={{ color: 'blue' }}>Saving...</p>}
+            {saveRequest.failure?.kind === 'rejected' && <p style={{ color: 'red' }}>Failed to save.</p>}
+            {saveRequest.failure?.kind === 'retryable' && <p style={{ color: 'red' }}><button type="button" onClick={() => saveRequest.execute()}>
               Retry
               </button></p>}
           </form>
