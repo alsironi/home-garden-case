@@ -6,7 +6,7 @@ export type ApiFailure =
   | { kind: 'retryable'; message: string }
   | { kind: 'rejected'; message: string };
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function send<T>(path: string, init?: RequestInit): Promise<T> {
   // Perform the fetch request
   const response = await fetch(path, {
     ...init,
@@ -39,6 +39,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     response.status === 500 ? { kind: 'retryable', message } : { kind: 'rejected', message };
   // Reject with a typed failure
   throw failure;
+}
+
+// Wrapper around send() to provide a consistent request interface for the API.
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return send<T>(path, init);
 }
 
 // Narrows what a catch block receives to the failures request() throws.
