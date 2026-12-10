@@ -3,7 +3,6 @@ import { getGarden, listGardens, createGarden, listPlants, createPlant, updatePl
 import { useGardenRequest } from "../../src/api/use-garden-request";
 import { fits, freeSurface, shortfall, usedSurface } from "../../src/domain/garden-capacity";
 import { Plant, PlantType, Garden } from "../../src/domain/garden";
-import { set } from "zod";
 
 const plantTypes = [`vegetable`, `fruit`, `flower`];
 
@@ -300,25 +299,31 @@ export default function Index(){
           <p>{gardensRequest.failure.message}</p>
         )}
         {/* Add Garden form */}
-        <form onSubmit={onGardenSubmit}>
-          <input // Captures the garden name.
-          value={gardenDraft.gardenName}
-          onChange={(event) => setGardenDraft({ ...gardenDraft, gardenName: event.target.value })}
-          placeholder="Garden Name"
-          required />
-          <input // Captures the total surface area of the garden.
-          type="number"
-          min={0}
-          value={gardenDraft.totalSurfaceArea}
-          onChange={(event) => setGardenDraft({ ...gardenDraft, totalSurfaceArea: event.target.value })}
-          placeholder="Total Surface (m²)"
-          required />
-          <input // Optional location description. The API accepts null.
-          value={gardenDraft.locationDescription}
-          onChange={(event) => setGardenDraft({ ...gardenDraft, locationDescription: event.target.value })}
-          placeholder="Location (optional)"
-          />
-          <button type="submit">{editingGardenId !== null ? 'Save Garden' : 'Add Garden'}</button>
+        <form className="form-grid" onSubmit={onGardenSubmit}>
+          <label className="field">
+            <input // Captures the garden name.
+            value={gardenDraft.gardenName}
+            onChange={(event) => setGardenDraft({ ...gardenDraft, gardenName: event.target.value })}
+            placeholder="Garden Name"
+            required />
+          </label>
+          <label className="field">
+            <input // Captures the total surface area of the garden.
+            type="number"
+            min={0}
+            value={gardenDraft.totalSurfaceArea}
+            onChange={(event) => setGardenDraft({ ...gardenDraft, totalSurfaceArea: event.target.value })}
+            placeholder="Total Surface (m²)"
+            required />
+          </label>
+          <label className="field">
+            <input // Optional location description. The API accepts null.
+            value={gardenDraft.locationDescription}
+            onChange={(event) => setGardenDraft({ ...gardenDraft, locationDescription: event.target.value })}
+            placeholder="Location (optional)"
+            />
+          </label>
+          <button className="btn" type="submit">{editingGardenId !== null ? 'Save Garden' : 'Add Garden'}</button>
           {/* Request status message for adding a garden */}
           {saveGardenRequest.status === 'loading' && <p style={{color: 'blue'}}>Saving...</p>}
           {saveGardenRequest.failure?.kind === 'rejected' && (
@@ -326,7 +331,7 @@ export default function Index(){
           )}
           {saveGardenRequest.failure?.kind === 'retryable' && (
             <p style={{color : 'red'}}>{saveGardenRequest.failure.message}
-              <button type="button" onClick={() => void saveGardenRequest.execute()}>
+              <button className="btn" type="button" onClick={() => void saveGardenRequest.execute()}>
                 Retry
               </button>
             </p>
@@ -353,14 +358,14 @@ export default function Index(){
           <h2>{garden?.gardenName ?? 'Garden Details'}</h2>
           {garden && (
             <>
-            <button type="button" onClick={() => editGarden(garden)}>
+            <button className="btn" type="button" onClick={() => editGarden(garden)}>
               Edit Garden
             </button>
-            <button type="button" onClick={() => void removeGarden(garden.gardenId)}>
+            <button className="btn btn--danger" type="button" onClick={() => void removeGarden(garden.gardenId)}>
               Delete Garden
             </button>
             {editingGardenId !== null && (
-              <button type="button" onClick={cancelGardenEdit}>
+              <button className="btn" type="button" onClick={cancelGardenEdit}>
                 Cancel
               </button>           
             )}
@@ -403,15 +408,17 @@ export default function Index(){
                   .filter((plant) => plant.plantType === type)
                   .map((plant) => (
                     <li key={plant.plantId}>
-                      {plant.plantName} ({plant.surfaceAreaRequired} m²)
+                      {plant.plantName} <span className="badge">{plant.surfaceAreaRequired} m²</span>
                       {/*  */}
                       <button
+                      className="btn"
                         type="button"
                         onClick={() => editPlant(plant)}
                       >
                         Edit
                       </button>
                       <button
+                      className="btn btn--danger"
                         type="button"
                         onClick={() => void removePlant(plant.plantId)}
                       >
