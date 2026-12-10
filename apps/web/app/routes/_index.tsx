@@ -104,7 +104,7 @@ export default function Index(){
       plantName: plant.plantName,
       species: plant.species,
       plantType: plant.plantType,
-      plantingDate: plant.plantationDate,
+      plantingDate: plant.plantationDate.slice(0, 10),// Extracts the date portion (YYYY-MM-DD) for the input field
       surfaceAreaRequired: String(plant.surfaceAreaRequired),
       idealHumidity: String(plant.idealHumidityLevel),
     });
@@ -238,16 +238,15 @@ export default function Index(){
             value={draft.plantType} //
             onChange={(event) => setDraft({ ...draft, plantType: event.target.value as PlantType})}// Update only the typed category.
             >
-              <option value="">Select type</option>
-              <option value="Vegetable">Vegetable</option>
-              <option value="Fruit">Fruit</option>
-              <option value="Flower">Flower</option>
+              <option value="vegetable">vegetable</option>
+              <option value="fruit">fruit</option>
+              <option value="flower">flower</option>
             </select> 
             <input // Captures the plant requiredsurface area.
             value={draft.surfaceAreaRequired} //
             onChange={(event) => setDraft({ ...draft, surfaceAreaRequired: event.target.value})}// Update only the surface area
             placeholder="Surface Area"
-            type="text" />a
+            type="text" />
             <input // planting date
             value={draft.plantingDate} //
             onChange={(event) => setDraft({ ...draft, plantingDate: event.target.value})}// Update only the planting date
