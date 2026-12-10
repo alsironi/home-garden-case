@@ -19,6 +19,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   //Return a response for succesfull requests
   if (response.ok) {
+    // Delete answers 204 with no body. Parsing JSON would fail, so return undefined.
+    if (response.status === 204) {
+      return undefined as T;
+    }
     return response.json() as Promise<T>;
   }
 
