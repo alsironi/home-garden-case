@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { getGarden, listGardens, listPlants, createPlant, updatePlant, deletePlant, isApiFailure } from "../../src/api/garden-api";
+import { getGarden, listGardens, createGarden, listPlants, createPlant, updatePlant, deletePlant, isApiFailure } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
 import { fits, freeSurface, shortfall, usedSurface } from "../../src/domain/garden-capacity";
 import { Plant, PlantType } from "../../src/domain/garden";
@@ -15,6 +15,13 @@ const emptyDraft = {
   surfaceAreaRequired: '',
   idealHumidity: '',
 };
+
+// Numbers stay strings in the draft to simplify input handling. They will be converted to numbers when sending the request.
+  const emptyGardenDraft = {
+    gardenName: '',
+    totalSurfaceArea: '',
+    locationDescription: '',
+  };
 
 // First load the garden list, then load the plants for the selected garden, calculate used and remaining surface area.
 export default function Index(){
@@ -33,6 +40,10 @@ export default function Index(){
   // Stores an error message when removing a plant fails.
   const [removeError, setRemoveError] = useState<{plantId: number; message: string} | null>(null);
 
+  // State tracking issues with the garden draft.
+  const [gardenDraft, setGardenDraft] = useState(emptyGardenDraft);
+  const [gardenMessage, setGardenMessage] = useState<string | null>(null);
+
   // Creates the request state for the garden list.
   const gardensRequest = useGardenRequest(listGardens);
 
@@ -40,6 +51,28 @@ export default function Index(){
   useEffect(() => {
     void gardensRequest.execute();
   }, [gardensRequest.execute]);
+
+  // Submits the garden draft to create a new garden.
+  const saveGardenRequest = useGardenRequest(() => {
+    const body = {
+      gardenName: gardenDraft.gardenName,
+      totalSurfaceArea: Number(gardenDraft.totalSurfaceArea),
+      locationDescription: gardenDraft.locationDescription || null,
+    };
+    return createGarden(body);
+  });
+
+  // Side effect of creating a garden
+  // It runs when a save finishes OK, refreshes the garden list and clears the draft.
+  useEffect(() => {
+    if(saveGardenRequest.status !== 'ready' || !saveGardenRequest.data) {
+      return;
+    }
+    setGardenDraft(emptyGardenDraft); // Clear the garden draft after successfully creating a garden
+    setGardenMessage(null); // Clear any previous garden message
+    setSelectedId(saveGardenRequest.data.gardenId);
+    void gardensRequest.execute(); // Refresh the garden list
+  }, [saveGardenRequest.status]);
 
   // Loads the selected garden and its plants when a garden is selected.
   const loadDetail = useCallback(() => {
@@ -55,6 +88,14 @@ export default function Index(){
 
   // Creates the request for the selected garden and its plants.
   const detailRequest = useGardenRequest(loadDetail);
+
+  // Reloads the detail request whenever the selected garden changes.
+  useEffect(() => {
+    if(selectedId === null) {
+      return;
+    }
+    void detailRequest.execute();
+  }, [detailRequest.execute, selectedId]);
 
   // One request for both actions: creating a new plant and editing an existing one.
   const saveRequest = useGardenRequest(() => {
@@ -81,7 +122,8 @@ export default function Index(){
     return createPlant(body);
   });
 
-  // Side effect of creating or editing a plant: it runs when a save finishes OK, refreshes the numbers and go back to "new plant"
+  // Side effect of creating or editing a plant
+  // It runs when a save finishes OK, refreshes the numbers and go back to "new plant"
   useEffect(() => {
     if(saveRequest.status !== 'ready' || selectedId === null) {
       return;
@@ -93,14 +135,6 @@ export default function Index(){
     // Execute the detail request to refresh the garden and plant details (free square meters)
     void detailRequest.execute();
   }, [saveRequest.status, detailRequest.execute]);
-
-  // Reloads the detail request whenever the selected garden changes.
-  useEffect(() => {
-    if(selectedId === null) {
-      return;
-    }
-    void detailRequest.execute();
-  }, [detailRequest.execute, selectedId]);
 
   // Uses an empty list while the garden request has no data.
   const gardens = gardensRequest.data ?? [];
@@ -199,6 +233,8 @@ export default function Index(){
       {gardensRequest.failure?.kind === 'rejected' && (
         <p>{gardensRequest.failure.message}</p>
       )}
+      {/* Add Garden form */}
+
       {/* Shows the list of available gardens and a button to select each garden */}
       <ul>
         {gardens.map((garden) => (
