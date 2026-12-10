@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { getGarden, listGardens, listPlants, createPlant, updatePlant } from "../../src/api/garden-api";
+import { getGarden, listGardens, listPlants, createPlant, updatePlant, deletePlant } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
 import { fits, freeSurface, shortfall, usedSurface } from "../../src/domain/garden-capacity";
 import { Plant, PlantType } from "../../src/domain/garden";
@@ -106,6 +106,8 @@ export default function Index(){
   const garden = detailRequest.data?.[0];
   const plants = detailRequest.data?.[1] ?? [];
 
+  /** Plant Actions */
+
   // Copies the plant's details into the draft for editing.
   function editPlant(plant: Plant) {
     setEditingPlantId(plant.plantId);
@@ -126,6 +128,21 @@ export default function Index(){
     setEditingPlantId(null);
     setDraft(emptyDraft);
     setBlockMessage(null);
+  }
+
+  // Removes a plant by its ID after user confirms, then reloads the garden details.
+  async function removePlant(plantId: number) {
+    //Delete
+    if(!window.confirm('Are you sure you want to delete this plant?. It squares meters will be freed.')) {
+      return;
+    }
+    await deletePlant(plantId);
+    // Removing the plant thats being edited would leave the form pointing to nowhere, so we cancel the edit.
+    if(editingPlantId === plantId){
+      cancelEdit();
+    }
+    // Reload the garden details after removing the plant.
+    void detailRequest.execute();
   }
 
   //
@@ -226,6 +243,12 @@ export default function Index(){
                         onClick={() => editPlant(plant)}
                       >
                         Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void removePlant(plant.plantId)}
+                      >
+                        Delete
                       </button>
                     </li>
                   ))}
