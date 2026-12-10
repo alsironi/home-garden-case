@@ -34,19 +34,3 @@ After installation, you can run the web application using:
 ```sh
 npx nx dev web
 ```
-
-## Create a test garden
-
-The API must be on port 3000. Required: gardenName and totalSurfaceArea. locationDescription is optional. Either both latitude and longitude must be provided, or neither.
-
-From the root of the repo:
-
-```sh
-curl -s -X POST http://localhost:3000/gardens \
-  -H 'content-type: application/json' \
-  -d '{"gardenName":"your_garden_name","totalSurfaceArea":10,"locationDescription":"your_location_description"}'
-```
-
-The response includes `gardenId`. Check the list using `curl -s http://localhost:3000/gardens` and reload http://localhost:5173/.
-
-The same in the browser: http://localhost:3000/docs, “Gardens” section, POST `/gardens`, “Try it out”—the same JSON.

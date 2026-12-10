@@ -9,6 +9,13 @@ export type Garden = {
   locationDescription?: string;
 };
 
+// Body POST for /gardens endpoint. The id is assigned by the API.
+export type NewGarden = {
+  gardenName: string;
+  totalSurfaceArea: number;
+  locationDescription?: string | null;
+};
+
 // Plant domain boundary
 export type Plant = {
   plantId: number;

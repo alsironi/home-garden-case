@@ -1,5 +1,5 @@
 //frontend´s garden API: operations to manage gardens and plants
-import { Garden, Plant, NewPlant } from '../domain/garden';
+import { Garden, NewGarden, Plant, NewPlant } from '../domain/garden';
 
 // Intentional failures 500 errors - messages for the user to understand what happened
 export type ApiFailure =
@@ -55,6 +55,14 @@ export function getGarden(gardenId: number): Promise<Garden> {
 //list all plants of an specific garden
 export function listPlants(gardenId: number): Promise<Plant[]> {
   return request<Plant[]>(`/plants/garden/${gardenId}`);
+}
+
+// Creates the container. Plants cannot exists without a gardenID.
+export function createGarden(body: NewGarden) {
+  return request<Garden>('/gardens', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
 }
 
 // Create a new plant
