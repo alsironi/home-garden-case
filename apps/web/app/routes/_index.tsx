@@ -1,8 +1,9 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { getGarden, listGardens, createGarden, listPlants, createPlant, updatePlant, deletePlant, isApiFailure } from "../../src/api/garden-api";
+import { getGarden, listGardens, createGarden, listPlants, createPlant, updatePlant, deletePlant, isApiFailure, updateGarden } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
 import { fits, freeSurface, shortfall, usedSurface } from "../../src/domain/garden-capacity";
-import { Plant, PlantType } from "../../src/domain/garden";
+import { Plant, PlantType, Garden } from "../../src/domain/garden";
+import { set } from "zod";
 
 const plantTypes = [`vegetable`, `fruit`, `flower`];
 
@@ -25,6 +26,8 @@ const emptyDraft = {
 
 // First load the garden list, then load the plants for the selected garden, calculate used and remaining surface area.
 export default function Index(){
+  /** Plant State */
+
   // Stores the selected garden.
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
@@ -40,40 +43,6 @@ export default function Index(){
   // Stores an error message when removing a plant fails.
   const [removeError, setRemoveError] = useState<{plantId: number; message: string} | null>(null);
 
-  // State tracking issues with the garden draft.
-  const [gardenDraft, setGardenDraft] = useState(emptyGardenDraft);
-  const [gardenMessage, setGardenMessage] = useState<string | null>(null);
-
-  // Creates the request state for the garden list.
-  const gardensRequest = useGardenRequest(listGardens);
-
-  // Loads the garden list when the execute function is available.
-  useEffect(() => {
-    void gardensRequest.execute();
-  }, [gardensRequest.execute]);
-
-  // Submits the garden draft to create a new garden.
-  const saveGardenRequest = useGardenRequest(() => {
-    const body = {
-      gardenName: gardenDraft.gardenName,
-      totalSurfaceArea: Number(gardenDraft.totalSurfaceArea),
-      locationDescription: gardenDraft.locationDescription || null,
-    };
-    return createGarden(body);
-  });
-
-  // Side effect of creating a garden
-  // It runs when a save finishes OK, refreshes the garden list and clears the draft.
-  useEffect(() => {
-    if(saveGardenRequest.status !== 'ready' || !saveGardenRequest.data) {
-      return;
-    }
-    setGardenDraft(emptyGardenDraft); // Clear the garden draft after successfully creating a garden
-    setGardenMessage(null); // Clear any previous garden message
-    setSelectedId(saveGardenRequest.data.gardenId);
-    void gardensRequest.execute(); // Refresh the garden list
-  }, [saveGardenRequest.status]);
-
   // Loads the selected garden and its plants when a garden is selected.
   const loadDetail = useCallback(() => {
     if(selectedId === null) {
@@ -88,14 +57,6 @@ export default function Index(){
 
   // Creates the request for the selected garden and its plants.
   const detailRequest = useGardenRequest(loadDetail);
-
-  // Reloads the detail request whenever the selected garden changes.
-  useEffect(() => {
-    if(selectedId === null) {
-      return;
-    }
-    void detailRequest.execute();
-  }, [detailRequest.execute, selectedId]);
 
   // One request for both actions: creating a new plant and editing an existing one.
   const saveRequest = useGardenRequest(() => {
@@ -135,6 +96,59 @@ export default function Index(){
     // Execute the detail request to refresh the garden and plant details (free square meters)
     void detailRequest.execute();
   }, [saveRequest.status, detailRequest.execute]);
+
+  /** Garden State Tracking */
+
+  // Issues with the garden draft.
+  const [gardenDraft, setGardenDraft] = useState(emptyGardenDraft);
+  
+  // Issues with the garden itself (e.g., validation messages).
+  const [gardenMessage, setGardenMessage] = useState<string | null>(null);
+
+  // Tracks the garden being edited, if any
+  const [editingGardenId, setEditingGardenId] = useState<number | null>(null);
+
+  // Creates the request state for the garden list.
+  const gardensRequest = useGardenRequest(listGardens);
+
+  // Loads the garden list when the execute function is available.
+  useEffect(() => {
+    void gardensRequest.execute();
+  }, [gardensRequest.execute]);
+
+  // Submits the garden draft to create a new garden.
+  const saveGardenRequest = useGardenRequest(() => {
+    const body = {
+      gardenName: gardenDraft.gardenName,
+      totalSurfaceArea: Number(gardenDraft.totalSurfaceArea),
+      locationDescription: gardenDraft.locationDescription || null,
+    };
+    // PUT or POST request to create a new garden
+    if(editingGardenId !== null) {
+      return updateGarden(editingGardenId, body);
+    }
+    return createGarden(body);
+  });
+
+  // Side effect of creating a garden
+  // It runs when a save finishes OK, refreshes the garden list and clears the draft.
+  useEffect(() => {
+    if(saveGardenRequest.status !== 'ready' || !saveGardenRequest.data) {
+      return;
+    }
+    setGardenDraft(emptyGardenDraft); // Clear the garden draft after successfully creating a garden
+    setGardenMessage(null); // Clear any previous garden message
+    setSelectedId(saveGardenRequest.data.gardenId);
+    void gardensRequest.execute(); // Refresh the garden list
+  }, [saveGardenRequest.status]);
+
+  // Reloads the detail request whenever the selected garden changes.
+  useEffect(() => {
+    if(selectedId === null) {
+      return;
+    }
+    void detailRequest.execute();
+  }, [detailRequest.execute, selectedId]);
 
   // Uses an empty list while the garden request has no data.
   const gardens = gardensRequest.data ?? [];
@@ -188,7 +202,7 @@ export default function Index(){
     void detailRequest.execute();
   }
 
-  //
+  // Handles the submission of the plant form.
   function onSubmit(event: FormEvent) {
     // Here you would add the logic to handle the submission of the plant draft.
     event.preventDefault();
@@ -214,13 +228,24 @@ export default function Index(){
     void saveRequest.execute();
   }
 
+   /** Garden Actions */
+
   // Handles the submission of the garden form.
   function onGardenSubmit(event: FormEvent) {
     event.preventDefault();
     setGardenMessage(null); // Clear any previous garden message
     void saveGardenRequest.execute();
   }
-  
+
+  //
+  function editGarden(garden: Garden) {
+    setEditingGardenId(garden.gardenId);
+    setGardenDraft({
+      gardenName: garden.gardenName,
+      totalSurfaceArea: String(garden.totalSurfaceArea),
+      locationDescription: garden.locationDescription ?? '',
+    });
+  }
 
   // Renders the gardens page and its request states.
   return (
