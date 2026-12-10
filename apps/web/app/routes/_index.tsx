@@ -253,6 +253,14 @@ export default function Index(){
     });
   }
 
+  // Cancels the editing of a garden.
+  function cancelGardenEdit() {
+    setEditingGardenId(null);
+    setGardenDraft(emptyGardenDraft);
+    setGardenMessage(null); // Clear any previous garden message
+  }
+  
+
   // Renders the gardens page and its request states.
   return (
     <main>
@@ -291,7 +299,7 @@ export default function Index(){
          onChange={(event) => setGardenDraft({ ...gardenDraft, locationDescription: event.target.value })}
          placeholder="Location (optional)"
          />
-        <button type="submit">Add Garden</button>
+        <button type="submit">{editingGardenId !== null ? 'Save Garden' : 'Add Garden'}</button>
         {/* Request status message for adding a garden */}
         {saveGardenRequest.status === 'loading' && <p style={{color: 'blue'}}>Saving...</p>}
         {saveGardenRequest.failure?.kind === 'rejected' && (
@@ -321,6 +329,18 @@ export default function Index(){
       {selectedId !== null && (
         <section>
           <h2>{garden?.gardenName ?? 'Garden Details'}</h2>
+          {garden && (
+            <>
+            <button type="button" onClick={() => editGarden(garden)}>
+              Edit Garden
+            </button>
+            {editingGardenId !== null && (
+              <button type="button" onClick={cancelGardenEdit}>
+                Cancel
+              </button>           
+            )}
+            </>
+          )}
           {/* Shows loading state for the garden details */}
           {detailRequest.status === 'loading' && <p>Loading...</p>}
           {/* Allows the user to retry fetching garden details if the request failed */}
