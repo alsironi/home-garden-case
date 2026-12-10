@@ -52,11 +52,6 @@ export function getGarden(gardenId: number): Promise<Garden> {
   return request<Garden>(`/gardens/${gardenId}`);
 }
 
-//list all plants of an specific garden
-export function listPlants(gardenId: number): Promise<Plant[]> {
-  return request<Plant[]>(`/plants/garden/${gardenId}`);
-}
-
 // Creates the container. Plants cannot exists without a gardenID.
 export function createGarden(body: NewGarden) {
   return request<Garden>('/gardens', {
@@ -65,10 +60,45 @@ export function createGarden(body: NewGarden) {
   });
 }
 
+// Edit a garden fields as the screen allows.
+export function updateGarden(gardenId: number, body: NewGarden) {
+  return request<Garden>(`/gardens/${gardenId}`, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  });
+}
+
+// Remove a garden by ID
+export function deleteGarden(gardenId: number) {
+  return request<void>(`/gardens/${gardenId}`, {
+    method: 'DELETE',
+  });
+}
+
+//list all plants of an specific garden
+export function listPlants(gardenId: number): Promise<Plant[]> {
+  return request<Plant[]>(`/plants/garden/${gardenId}`);
+}
+
 // Create a new plant
 export function createPlant(body: NewPlant) {
   return request<Plant>('/plants', {
     method: 'POST',
     body: JSON.stringify(body),
+  });
+}
+
+// Edit a plant by ID
+export function updatePlant(plantId: number, body: NewPlant) {
+  return request<Plant>(`/plants/${plantId}`, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  });
+}
+
+// Remove a plant by ID
+export function deletePlant(plantId: number) {
+  return request<void>(`/plants/${plantId}`, {
+    method: 'DELETE',
   });
 }
