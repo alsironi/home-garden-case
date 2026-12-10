@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { getGarden, listGardens, createGarden, listPlants, createPlant, updatePlant, deletePlant, isApiFailure, updateGarden } from "../../src/api/garden-api";
+import { getGarden, listGardens, createGarden, listPlants, createPlant, updatePlant, deletePlant, isApiFailure, updateGarden, deleteGarden } from "../../src/api/garden-api";
 import { useGardenRequest } from "../../src/api/use-garden-request";
 import { fits, freeSurface, shortfall, usedSurface } from "../../src/domain/garden-capacity";
 import { Plant, PlantType, Garden } from "../../src/domain/garden";
@@ -259,8 +259,22 @@ export default function Index(){
     setGardenDraft(emptyGardenDraft);
     setGardenMessage(null); // Clear any previous garden message
   }
-  
 
+  // Deletes a garden by its ID.
+  async function removeGarden(gardenId: number) {
+    //
+    if (!window.confirm('Are you sure you want to delete this garden and all its plants?')) {
+      return;
+    }
+    try {
+      await deleteGarden(gardenId);
+      setSelectedId(null);
+      void gardensRequest.execute();
+    } catch (error) {
+      setGardenMessage(isApiFailure(error) ? error.message : 'Failed to delete garden.');
+    }
+  }
+  
   // Renders the gardens page and its request states.
   return (
     <main>
@@ -333,6 +347,9 @@ export default function Index(){
             <>
             <button type="button" onClick={() => editGarden(garden)}>
               Edit Garden
+            </button>
+            <button type="button" onClick={() => void removeGarden(garden.gardenId)}>
+              Delete Garden
             </button>
             {editingGardenId !== null && (
               <button type="button" onClick={cancelGardenEdit}>
