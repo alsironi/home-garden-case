@@ -21,8 +21,11 @@ export default function Index(){
   // Stores the selected garden.
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  // Stores the draft for the plant being added or edited.
+  // Stores the draft (whats written in the form inputs) for the plant being added or edited.
   const [draft, setDraft] = useState(emptyDraft);
+
+  // Only stores the ID of the plant currently being edited, if any, not a copy of the plant.
+  const [editingPlantId, setEditingPlantId] = useState<number | null>(null);
 
   // Stores a validation message when the requested plant does not fit.
   const [blockMessage, setBlockMessage] = useState<string | null>(null);
@@ -179,11 +182,20 @@ export default function Index(){
                   .map((plant) => (
                     <li key={plant.plantId}>
                       {plant.plantName} ({plant.surfaceAreaRequired} m²)
+                      {/*  */}
+                      <button
+                        type="button"
+                        onClick={() => setEditingPlantId(plant.plantId)}
+                      >
+                        Edit
+                      </button>
                     </li>
                   ))}
               </ul>
             </section>
           ))}
+          {/* Tell the user whether they are adding a new plant or editing an existing one */}
+          <h4>{editingPlantId === null ? 'New Plant' : 'Editing Plant'}</h4>
           <form action="" onSubmit={onSubmit}> {/* */}
             <input // Captures the plant name.
             value={draft.plantName} //
@@ -199,15 +211,16 @@ export default function Index(){
             value={draft.plantType} //
             onChange={(event) => setDraft({ ...draft, plantType: event.target.value as PlantType})}// Update only the typed category.
             >
-              <option value="vegetable">vegetable</option>
-              <option value="fruit">fruit</option>
-              <option value="flower">flower</option>
+              <option value="">Select type</option>
+              <option value="Vegetable">Vegetable</option>
+              <option value="Fruit">Fruit</option>
+              <option value="Flower">Flower</option>
             </select> 
             <input // Captures the plant requiredsurface area.
             value={draft.surfaceAreaRequired} //
             onChange={(event) => setDraft({ ...draft, surfaceAreaRequired: event.target.value})}// Update only the surface area
             placeholder="Surface Area"
-            type="text" />
+            type="text" />a
             <input // planting date
             value={draft.plantingDate} //
             onChange={(event) => setDraft({ ...draft, plantingDate: event.target.value})}// Update only the planting date
@@ -223,17 +236,10 @@ export default function Index(){
             {blockMessage && <p style={{ color: 'red' }}>{blockMessage}</p>}
             {/* Loading message for the create request */}
             {createRequest.status === 'loading' && <p style={{ color: 'blue' }}>Saving...</p>}
-            {createRequest.failure?.kind === 'rejected' && (
-              <p style={{ color: 'red' }}>{createRequest.failure.message}</p>
-            )}
-            {createRequest.failure?.kind === 'retryable' && (
-              <p style={{ color: 'red' }}>
-                {createRequest.failure.message}{' '}
-                <button type="button" onClick={() => void createRequest.execute()}>
-                  Retry
-                </button>
-              </p>
-            )}
+            {createRequest.failure?.kind === 'rejected' && <p style={{ color: 'red' }}>Failed to save.</p>}
+            {createRequest.failure?.kind === 'retryable' && <p style={{ color: 'red' }}><button type="button" onClick={() => createRequest.execute()}>
+              Retry
+              </button></p>}
           </form>
         </section>
       )}
