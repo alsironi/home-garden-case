@@ -214,6 +214,14 @@ export default function Index(){
     void saveRequest.execute();
   }
 
+  // Handles the submission of the garden form.
+  function onGardenSubmit(event: FormEvent) {
+    event.preventDefault();
+    setGardenMessage(null); // Clear any previous garden message
+    void saveGardenRequest.execute();
+  }
+  
+
   // Renders the gardens page and its request states.
   return (
     <main>
@@ -234,7 +242,38 @@ export default function Index(){
         <p>{gardensRequest.failure.message}</p>
       )}
       {/* Add Garden form */}
-
+      <form onSubmit={onGardenSubmit}>
+        <input // Captures the garden name.
+         value={gardenDraft.gardenName}
+        onChange={(event) => setGardenDraft({ ...gardenDraft, gardenName: event.target.value })}
+        placeholder="Garden Name"
+        required />
+        <input // Captures the total surface area of the garden.
+         type="number"
+         min={0}
+         value={gardenDraft.totalSurfaceArea}
+         onChange={(event) => setGardenDraft({ ...gardenDraft, totalSurfaceArea: event.target.value })}
+         placeholder="Total Surface (m²)"
+         required />
+        <input // Optional location description. The API accepts null.
+         value={gardenDraft.locationDescription}
+         onChange={(event) => setGardenDraft({ ...gardenDraft, locationDescription: event.target.value })}
+         placeholder="Location (optional)"
+         />
+        <button type="submit">Add Garden</button>
+        {/* Request status message for adding a garden */}
+        {saveGardenRequest.status === 'loading' && <p style={{color: 'blue'}}>Saving...</p>}
+        {saveGardenRequest.failure?.kind === 'rejected' && (
+          <p style={{color: 'red'}}>{saveGardenRequest.failure.message}</p>
+        )}
+        {saveGardenRequest.failure?.kind === 'retryable' && (
+          <p style={{color : 'red'}}>{saveGardenRequest.failure.message}
+            <button type="button" onClick={() => void saveGardenRequest.execute()}>
+              Retry
+            </button>
+          </p>
+        )}
+      </form>
       {/* Shows the list of available gardens and a button to select each garden */}
       <ul>
         {gardens.map((garden) => (
