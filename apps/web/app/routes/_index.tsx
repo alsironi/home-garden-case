@@ -127,11 +127,16 @@ export default function Index(){
       setBlockMessage('No garden selected.');
       return;
     }
-    //
+    
+    // Converts the requested surface area from the draft into a number.
     const requested = Number(draft.surfaceAreaRequired);
-    //
-    if(!fits(garden, plants, requested)) {
-      setBlockMessage(`Does not fit. Short by ${shortfall(garden, plants, requested)} m².`);
+    
+    // While editing, the plant´s current surface area is considered in the fit calculation.
+    // Determine the ID of the plant being edited and remove it from the fit calculation.
+    // null becomes undefined because the fits function expects an undefined value when no plant is being edited.
+    const editingId = editingPlantId ?? undefined
+    if(!fits(garden, plants, requested, editingId)) {
+      setBlockMessage(`Does not fit. Short by ${shortfall(garden, plants, requested, editingId)} m².`);
       return;
     }
     setBlockMessage(null); // Clear any previous validation message
