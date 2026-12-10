@@ -256,18 +256,27 @@ export default function Index(){
             <input // Captures the plant requiredsurface area.
             value={draft.surfaceAreaRequired} //
             onChange={(event) => setDraft({ ...draft, surfaceAreaRequired: event.target.value})}// Update only the surface area
-            placeholder="Surface Area"
-            type="text" />
+            placeholder="Surface Area (m²)"
+            type="number"
+            required
+            min={0}
+            step="any"
+             />
             <input // planting date
             value={draft.plantingDate} //
             onChange={(event) => setDraft({ ...draft, plantingDate: event.target.value})}// Update only the planting date
             placeholder="Planting Date"
-            type="date" />
+            type="date"
+            required />
             <input // humidity requirement
             value={draft.idealHumidity} //
             onChange={(event) => setDraft({ ...draft, idealHumidity: event.target.value})}// Update only the humidity requirement
-            placeholder="Humidity"
-            type="text" />
+            placeholder="Humidity (0-100)"
+            type="number"
+            min={0}
+            max={100}
+            step="any"
+            />
             {/*  The label says which action is being performed: adding a new plant or editing an existing one */}
             <button type="submit">{editingPlantId !== null ? 'Save Plant' : 'Add Plant' }</button>
             {/* Cancel button for editing a plant */}
